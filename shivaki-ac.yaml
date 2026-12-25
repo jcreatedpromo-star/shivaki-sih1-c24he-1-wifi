@@ -1,0 +1,91 @@
+# WiFi модуль для Shivaki SIH1-C24HE-1 (разъём X5), ESPHome.
+# Пароли берутся из secrets.yaml, образец в secrets.example.yaml.
+esphome:
+  name: shivaki-ac
+  friendly_name: Shivaki AC
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret shivaki_api_key
+
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                          # запасная сеть, если домашний WiFi недоступен
+    ssid: "Shivaki-AC"
+    password: !secret shivaki_ap_password
+
+captive_portal:
+
+# Сторонний открытый компонент, автор Druidblack. Версия закреплена.
+external_components:
+  - source: github://Druidblack/AC-Hisense@1ac271caae73e5b2eac49c026c23e7780c71eb93
+    components: [ac_hi]
+
+uart:
+  id: ac_uart
+  rx_pin: GPIO16      # RXD адаптера XY-K485
+  tx_pin: GPIO17      # TXD адаптера XY-K485
+  baud_rate: 9600
+
+climate:
+  - platform: ac_hi
+    name: "Кондиционер"
+    id: ac
+    uart_id: ac_uart
+    update_interval: 2s
+    enable_presets: true
+    enable_humidity: false
+    supports_vertical_swing: true
+    supports_horizontal_swing: true
+    # Служебные данные и показания, которых этот блок не передаёт
+    set_temperature: {id: ac_set_temperature, internal: true}
+    room_temperature: {id: ac_room_temperature, internal: true}
+    wind: {id: ac_wind, internal: true}
+    sleep_stage: {id: ac_sleep_stage, internal: true}
+    mode_code: {id: ac_mode_code, internal: true}
+    quiet: {id: ac_quiet, internal: true}
+    turbo: {id: ac_turbo, internal: true}
+    economy: {id: ac_economy, internal: true}
+    swing_up_down: {id: ac_swing_up_down, internal: true}
+    swing_left_right: {id: ac_swing_left_right, internal: true}
+    compressor_frequency_set: {id: ac_compressor_frequency_set, internal: true}
+    compressor_frequency_command: {id: ac_compressor_frequency_command, internal: true}
+    compressor_frequency: {id: ac_compressor_frequency, internal: true}
+    power: {id: ac_power, internal: true}
+    voltage: {id: ac_voltage, internal: true}
+    current: {id: ac_current, internal: true}
+    outdoor_condenser_temperature: {id: ac_outdoor_condenser_temperature, internal: true}
+    power_on_timer_remaining: {id: ac_power_on_timer_remaining, internal: true}
+    power_off_timer_remaining: {id: ac_power_off_timer_remaining, internal: true}
+    power_on_timer_active: {id: ac_power_on_timer_active, internal: true}
+    power_off_timer_active: {id: ac_power_off_timer_active, internal: true}
+    power_on_timer: {id: ac_power_on_timer, internal: true}
+    power_off_timer: {id: ac_power_off_timer, internal: true}
+    power_status: {id: ac_power_status, internal: true}
+    device_capabilities: {id: ac_device_capabilities, internal: true}
+    device_type: {id: ac_device_type, internal: true}
+    software_version: {id: ac_software_version, internal: true}
+    protocol_version: {id: ac_protocol_version, internal: true}
+    memory_switch: {id: ac_memory_switch, internal: true}
+
+button:
+  - platform: restart
+    name: "Перезапуск модуля"
+
+sensor:
+  - platform: wifi_signal
+    name: "Сигнал WiFi"
+    update_interval: 60s
