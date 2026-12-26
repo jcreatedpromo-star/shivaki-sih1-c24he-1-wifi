@@ -1,0 +1,100 @@
+# Два Shivaki MIA1-C12BE (протокол AUX) на одну ESP32-C3 SuperMini.
+# Пароли берутся из secrets.yaml, образец в secrets.example.yaml.
+# На настоящих блоках ещё не проверено, только сборка и имитация кондиционера.
+esphome:
+  name: shivaki-mia1-x2
+  friendly_name: Shivaki MIA1 x2
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret shivaki_api_key
+
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                          # запасная сеть, если домашний WiFi недоступен
+    ssid: "Shivaki-MIA1-x2"
+    password: !secret shivaki_ap_password
+
+captive_portal:
+
+# Сторонний открытый компонент, автор GrKoR. Версия закреплена.
+external_components:
+  - source: github://GrKoR/esphome_aux_ac_component@11b9d4fd7616b7e807d3165cca486bde584a11af
+    components: [aux_ac]
+
+uart:
+  - id: ac_uart1
+    rx_pin: GPIO4      # от TXD кондиционера через преобразователь уровней
+    tx_pin: GPIO5      # к RXD кондиционера через преобразователь уровней
+    baud_rate: 4800
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+  - id: ac_uart2
+    rx_pin: GPIO6      # от TXD кондиционера через преобразователь уровней
+    tx_pin: GPIO7      # к RXD кондиционера через преобразователь уровней
+    baud_rate: 4800
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+
+climate:
+  - platform: aux_ac
+    name: "Кондиционер 1"
+    id: ac1
+    uart_id: ac_uart1
+    period: 7s
+    supported_modes: [HEAT_COOL, COOL, HEAT, DRY, FAN_ONLY]
+    supported_swing_modes: [VERTICAL, HORIZONTAL, BOTH]
+    supported_presets: [SLEEP]
+    custom_fan_modes: [MUTE, TURBO]
+    indoor_temperature: {name: "Temperature Room 1", internal: false}
+    outdoor_temperature: {name: "Temperature Outdoor 1", internal: false}
+    display_state: {name: "Display 1", internal: false}
+    defrost_state: {name: "Defrost 1", internal: false}
+
+  - platform: aux_ac
+    name: "Кондиционер 2"
+    id: ac2
+    uart_id: ac_uart2
+    period: 7s
+    supported_modes: [HEAT_COOL, COOL, HEAT, DRY, FAN_ONLY]
+    supported_swing_modes: [VERTICAL, HORIZONTAL, BOTH]
+    supported_presets: [SLEEP]
+    custom_fan_modes: [MUTE, TURBO]
+    indoor_temperature: {name: "Temperature Room 2", internal: false}
+    outdoor_temperature: {name: "Temperature Outdoor 2", internal: false}
+    display_state: {name: "Display 2", internal: false}
+    defrost_state: {name: "Defrost 2", internal: false}
+
+button:
+  - platform: restart
+    name: "Перезапуск модуля"
+
+sensor:
+  - platform: wifi_signal
+    name: "Сигнал WiFi"
+    update_interval: 60s
+
+binary_sensor:
+  - platform: template
+    name: "Связь с кондиционером 1"
+    device_class: connectivity
+    lambda: 'return id(ac1).get_has_connection();'
+  - platform: template
+    name: "Связь с кондиционером 2"
+    device_class: connectivity
+    lambda: 'return id(ac2).get_has_connection();'

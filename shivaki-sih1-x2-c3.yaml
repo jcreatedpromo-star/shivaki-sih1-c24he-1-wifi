@@ -1,0 +1,158 @@
+# Два Shivaki SIH1-C24HE-1 (разъём X5) на одну ESP32-C3 SuperMini.
+# Пароли берутся из secrets.yaml, образец в secrets.example.yaml.
+# На настоящих блоках ещё не проверено, только сборка и имитация кондиционера.
+esphome:
+  name: shivaki-sih1-x2
+  friendly_name: Shivaki SIH1 x2
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret shivaki_api_key
+
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                          # запасная сеть, если домашний WiFi недоступен
+    ssid: "Shivaki-SIH1-x2"
+    password: !secret shivaki_ap_password
+
+captive_portal:
+
+# Сторонний открытый компонент, автор Druidblack. Версия закреплена.
+external_components:
+  - source: github://Druidblack/AC-Hisense@1ac271caae73e5b2eac49c026c23e7780c71eb93
+    components: [ac_hi]
+
+uart:
+  - id: ac_uart1
+    rx_pin: GPIO4      # RXD адаптера XY-K485
+    tx_pin: GPIO5      # TXD адаптера XY-K485
+    baud_rate: 9600
+  - id: ac_uart2
+    rx_pin: GPIO6      # RXD адаптера XY-K485
+    tx_pin: GPIO7      # TXD адаптера XY-K485
+    baud_rate: 9600
+
+climate:
+  - platform: ac_hi
+    name: "Кондиционер 1"
+    id: ac1
+    uart_id: ac_uart1
+    update_interval: 2s
+    enable_presets: false   # память «турбо/эко» в компоненте общая на два блока
+    enable_humidity: false
+    supports_vertical_swing: true
+    supports_horizontal_swing: true
+    # Служебные и недостоверные данные: не показываются в Home Assistant
+    set_temperature: {id: ac1_set_temperature, internal: true}
+    room_temperature: {id: ac1_room_temperature, internal: true}
+    wind: {id: ac1_wind, internal: true}
+    sleep_stage: {id: ac1_sleep_stage, internal: true}
+    mode_code: {id: ac1_mode_code, internal: true}
+    quiet: {id: ac1_quiet, internal: true}
+    turbo: {id: ac1_turbo, internal: true}
+    economy: {id: ac1_economy, internal: true}
+    swing_up_down: {id: ac1_swing_up_down, internal: true}
+    swing_left_right: {id: ac1_swing_left_right, internal: true}
+    compressor_frequency_set: {id: ac1_compressor_frequency_set, internal: true}
+    compressor_frequency_command: {id: ac1_compressor_frequency_command, internal: true}
+    compressor_frequency: {id: ac1_compressor_frequency, internal: true}
+    power: {id: ac1_power, internal: true}
+    voltage: {id: ac1_voltage, internal: true}
+    current: {id: ac1_current, internal: true}
+    outdoor_condenser_temperature: {id: ac1_outdoor_condenser_temperature, internal: true}
+    power_on_timer_remaining: {id: ac1_power_on_timer_remaining, internal: true}
+    power_off_timer_remaining: {id: ac1_power_off_timer_remaining, internal: true}
+    power_on_timer_active: {id: ac1_power_on_timer_active, internal: true}
+    power_off_timer_active: {id: ac1_power_off_timer_active, internal: true}
+    power_on_timer: {id: ac1_power_on_timer, internal: true}
+    power_off_timer: {id: ac1_power_off_timer, internal: true}
+    power_status: {id: ac1_power_status, internal: true}
+    device_capabilities: {id: ac1_device_capabilities, internal: true}
+    device_type: {id: ac1_device_type, internal: true}
+    software_version: {id: ac1_software_version, internal: true}
+    protocol_version: {id: ac1_protocol_version, internal: true}
+    memory_switch: {id: ac1_memory_switch, internal: true}
+    indoor_humidity: {id: ac1_indoor_humidity, internal: true}
+    indoor_humidity_setting: {id: ac1_indoor_humidity_setting, internal: true}
+    compressor_frequency_actual: {name: "Compressor Frequency Actual 1"}
+    compressor_discharge_temperature: {name: "Compressor Discharge Temperature 1"}
+    outdoor_temperature: {name: "Temperature Outdoor 1"}
+    pipe_temperature: {name: "Temperature Pipe 1"}
+    ac_fault: {name: "AC Fault 1"}
+    ac_active_faults: {name: "AC Active Faults 1"}
+    led_switch: {name: "AC LED 1"}
+    sound_switch: {name: "AC Command Sound 1"}
+    sleep_program: {name: "Sleep Program 1"}
+
+  - platform: ac_hi
+    name: "Кондиционер 2"
+    id: ac2
+    uart_id: ac_uart2
+    update_interval: 2s
+    enable_presets: false   # память «турбо/эко» в компоненте общая на два блока
+    enable_humidity: false
+    supports_vertical_swing: true
+    supports_horizontal_swing: true
+    # Служебные и недостоверные данные: не показываются в Home Assistant
+    set_temperature: {id: ac2_set_temperature, internal: true}
+    room_temperature: {id: ac2_room_temperature, internal: true}
+    wind: {id: ac2_wind, internal: true}
+    sleep_stage: {id: ac2_sleep_stage, internal: true}
+    mode_code: {id: ac2_mode_code, internal: true}
+    quiet: {id: ac2_quiet, internal: true}
+    turbo: {id: ac2_turbo, internal: true}
+    economy: {id: ac2_economy, internal: true}
+    swing_up_down: {id: ac2_swing_up_down, internal: true}
+    swing_left_right: {id: ac2_swing_left_right, internal: true}
+    compressor_frequency_set: {id: ac2_compressor_frequency_set, internal: true}
+    compressor_frequency_command: {id: ac2_compressor_frequency_command, internal: true}
+    compressor_frequency: {id: ac2_compressor_frequency, internal: true}
+    power: {id: ac2_power, internal: true}
+    voltage: {id: ac2_voltage, internal: true}
+    current: {id: ac2_current, internal: true}
+    outdoor_condenser_temperature: {id: ac2_outdoor_condenser_temperature, internal: true}
+    power_on_timer_remaining: {id: ac2_power_on_timer_remaining, internal: true}
+    power_off_timer_remaining: {id: ac2_power_off_timer_remaining, internal: true}
+    power_on_timer_active: {id: ac2_power_on_timer_active, internal: true}
+    power_off_timer_active: {id: ac2_power_off_timer_active, internal: true}
+    power_on_timer: {id: ac2_power_on_timer, internal: true}
+    power_off_timer: {id: ac2_power_off_timer, internal: true}
+    power_status: {id: ac2_power_status, internal: true}
+    device_capabilities: {id: ac2_device_capabilities, internal: true}
+    device_type: {id: ac2_device_type, internal: true}
+    software_version: {id: ac2_software_version, internal: true}
+    protocol_version: {id: ac2_protocol_version, internal: true}
+    memory_switch: {id: ac2_memory_switch, internal: true}
+    indoor_humidity: {id: ac2_indoor_humidity, internal: true}
+    indoor_humidity_setting: {id: ac2_indoor_humidity_setting, internal: true}
+    compressor_frequency_actual: {name: "Compressor Frequency Actual 2"}
+    compressor_discharge_temperature: {name: "Compressor Discharge Temperature 2"}
+    outdoor_temperature: {name: "Temperature Outdoor 2"}
+    pipe_temperature: {name: "Temperature Pipe 2"}
+    ac_fault: {name: "AC Fault 2"}
+    ac_active_faults: {name: "AC Active Faults 2"}
+    led_switch: {name: "AC LED 2"}
+    sound_switch: {name: "AC Command Sound 2"}
+    sleep_program: {name: "Sleep Program 2"}
+
+button:
+  - platform: restart
+    name: "Перезапуск модуля"
+
+sensor:
+  - platform: wifi_signal
+    name: "Сигнал WiFi"
+    update_interval: 60s
