@@ -1,6 +1,6 @@
 # Два Shivaki MIA1-C12BE (протокол AUX) на одну ESP32-C3 SuperMini.
 # Пароли берутся из secrets.yaml, образец в secrets.example.yaml.
-# На настоящих блоках ещё не проверено, только сборка и имитация кондиционера.
+# С одним блоком компонент проверен на кондиционере, с двумя на одной плате ещё нет.
 esphome:
   name: shivaki-mia1-x2
   friendly_name: Shivaki MIA1 x2
@@ -30,9 +30,10 @@ wifi:
 
 captive_portal:
 
-# Сторонний открытый компонент, автор GrKoR. Версия закреплена.
+# Компонент GrKoR (GPLv3), исправленный под ответы MIA1. Версия закреплена.
+# Исходная версия с этим кондиционером не работает, см. components/aux_ac/CHANGES.md
 external_components:
-  - source: github://GrKoR/esphome_aux_ac_component@11b9d4fd7616b7e807d3165cca486bde584a11af
+  - source: github://jcreatedpromo-star/shivaki-sih1-c24he-1-wifi@0ab7368752ac0883b402a1ba67db83ae014f8f89
     components: [aux_ac]
 
 uart:
@@ -57,12 +58,12 @@ climate:
     id: ac1
     uart_id: ac_uart1
     period: 7s
+    visual: {min_temperature: 16, max_temperature: 32, temperature_step: 1}
     supported_modes: [HEAT_COOL, COOL, HEAT, DRY, FAN_ONLY]
     supported_swing_modes: [VERTICAL, HORIZONTAL, BOTH]
     supported_presets: [SLEEP]
     custom_fan_modes: [MUTE, TURBO]
     indoor_temperature: {name: "Temperature Room 1", internal: false}
-    outdoor_temperature: {name: "Temperature Outdoor 1", internal: false}
     display_state: {name: "Display 1", internal: false}
     defrost_state: {name: "Defrost 1", internal: false}
 
@@ -71,12 +72,12 @@ climate:
     id: ac2
     uart_id: ac_uart2
     period: 7s
+    visual: {min_temperature: 16, max_temperature: 32, temperature_step: 1}
     supported_modes: [HEAT_COOL, COOL, HEAT, DRY, FAN_ONLY]
     supported_swing_modes: [VERTICAL, HORIZONTAL, BOTH]
     supported_presets: [SLEEP]
     custom_fan_modes: [MUTE, TURBO]
     indoor_temperature: {name: "Temperature Room 2", internal: false}
-    outdoor_temperature: {name: "Temperature Outdoor 2", internal: false}
     display_state: {name: "Display 2", internal: false}
     defrost_state: {name: "Defrost 2", internal: false}
 

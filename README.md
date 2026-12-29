@@ -4,19 +4,20 @@
 
 Кондиционер говорит по протоколу Hisense: RS-485, 9600 бод, 8N1. Проверено на одном блоке SIH1-C24HE-1 (2024 год). На других моделях разъём и порядок контактов могут отличаться.
 
-Есть два проверенных варианта платы:
+Есть два проверенных варианта платы для SIH1:
 
 | Плата | Прошивка | Схема |
 |---|---|---|
 | ESP32 DevKit, 30 pin | `shivaki-ac.yaml` | [wiring.png](docs/wiring.png) |
 | ESP32-C3 SuperMini, меньше и обычно дешевле | `shivaki-ac-c3.yaml` | [wiring-c3.png](docs/wiring-c3.png) |
 
+Для другого кондиционера, **MIA1-C12BE** (разъём CN11, протокол AUX), есть свой проверенный вариант: прошивка `shivaki-mia1-c3.yaml`, описание в [MIA1.md](MIA1.md).
+
 Ещё есть варианты, которые собираются без ошибок, но **на настоящих кондиционерах пока не проверены**:
 
 | Вариант | Прошивка | Описание |
 |---|---|---|
 | Два SIH1 на одну ESP32-C3 | `shivaki-sih1-x2-c3.yaml` | [ниже](#два-кондиционера-на-один-модуль) |
-| Один MIA1-C12BE, другой разъём и протокол | `shivaki-mia1-c3.yaml` | [MIA1.md](MIA1.md) |
 | Два MIA1-C12BE на одну ESP32-C3 | `shivaki-mia1-x2-c3.yaml` | [MIA1.md](MIA1.md) |
 
 > ⚠️ **На плате 220 В.** Подключайте и отключайте провода только при выключенном автомате. Нет опыта с сетевым напряжением? Поручите подключение мастеру. Всё делаете на свой риск.
@@ -113,4 +114,4 @@ ESP32 и адаптер питаются от самого кондиционе�
 
 ## Благодарности
 
-Протокол Hisense реализует компонент [Druidblack/AC-Hisense](https://github.com/Druidblack/AC-Hisense). Протокол AUX для MIA1 реализует [GrKoR/esphome_aux_ac_component](https://github.com/GrKoR/esphome_aux_ac_component). ESPHome скачивает их сам, версии закреплены в файлах `.yaml`.
+Протокол Hisense реализует компонент [Druidblack/AC-Hisense](https://github.com/Druidblack/AC-Hisense). Протокол AUX для MIA1 реализует [GrKoR/esphome_aux_ac_component](https://github.com/GrKoR/esphome_aux_ac_component). Для MIA1 здесь лежит его изменённая копия в `components/aux_ac`, лицензия GPLv3. ESPHome скачивает компоненты сам, версии закреплены в файлах `.yaml`.
